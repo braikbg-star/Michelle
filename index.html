@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Michelle 💖</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb,#a6c1ee,#ff9a9e);
+    background-size:400% 400%;animation:bg 12s ease infinite}
+  @keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+  .card{position:relative;z-index:2;background:rgba(255,255,255,.88);border-radius:24px;
+    padding:28px 22px;width:92%;max-width:420px;text-align:center;
+    box-shadow:0 10px 35px rgba(0,0,0,.25);min-height:200px}
+  .scene{display:none;animation:pop .5s}
+  .scene.active{display:block}
+  @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+  img{width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+  h1{font-size:1.5rem;margin:.3rem 0;color:#d6336c}
+  p{font-size:1.1rem;color:#444;line-height:1.4}
+  button{border:0;border-radius:999px;padding:12px 26px;font-size:1.1rem;cursor:pointer;
+    background:#ff4d8d;color:#fff;margin:8px 6px;font-weight:600;transition:transform .15s}
+  button:hover{transform:scale(1.07)}
+  #no{background:#888;position:relative}
+  input[type=date]{font-size:1.1rem;padding:10px;border-radius:12px;border:2px solid #ff4d8d}
+  .heart{position:fixed;bottom:-40px;z-index:1;animation:up linear forwards;user-select:none}
+  @keyframes up{to{transform:translateY(-115vh) rotate(40deg);opacity:0}}
+  #msg{color:#d6336c;font-weight:600;min-height:1.4em}
+</style>
+</head>
+<body>
+<audio id="song" src="escandalo.mp3" loop></audio>
+
+<div class="card">
+
+  <!-- ESCENA 1 -->
+  <div class="scene active" id="s1">
+    <img src="chayanne-hola.jpg" alt="">
+    <h1>Hola Michelle 👋</h1>
+    <p>Sé que la cagué... pero te pido perdooon 🥺<br>
+    Año nuevo, pensamientos nuevos ✨</p>
+    <button onclick="go(2)">Siguiente ➡️</button>
+  </div>
+
+  <!-- ESCENA 2: invitación (el NO escapa) -->
+  <div class="scene" id="s2">
+    <img src="chayanne-perdon.jpg" alt="">
+    <h1>Quiero invitarte a salir 💌</h1>
+    <p id="msg"></p>
+    <button id="yes" onclick="go(3)">Sí 💖</button>
+    <button id="no">No 🙄</button>
+  </div>
+
+  <!-- ESCENA 3: fecha -->
+  <div class="scene" id="s3">
+    <img src="chayanne-brian.jpg" alt="">
+    <h1>¡Qué bien, qué obediente! 😎</h1>
+    <p>Escoge la fecha:</p>
+    <input type="date" id="fecha">
+    <br>
+    <button onclick="elegirFecha()">Listo ✅</button>
+  </div>
+
+  <!-- ESCENA 4 -->
+  <div class="scene" id="s4">
+    <h1>¿Ves que sí se puede? 😏</h1>
+    <p>Un poquito de buena energía y listo.</p>
+    <button id="enviar" onclick="enviar()">Confirmar 💘</button>
+  </div>
+
+  <!-- ESCENA 5 -->
+  <div class="scene" id="s5">
+    <img src="chayanne-final.jpg" alt="">
+    <h1>¡Nos vemos! 🥰</h1>
+    <p>Fecha escogida:<br><b id="fechaFinal"></b></p>
+  </div>
+</div>
+
+<script>
+const FORM = "https://formspree.io/f/xrpkjpgp";
+let fechaElegida = "";
+const song = document.getElementById("song");
+
+function go(n){
+  if(n===2){ song.play().catch(()=>{}); }   // la canción suena al dar "Siguiente"
+  document.querySelectorAll(".scene").forEach(s=>s.classList.remove("active"));
+  document.getElementById("s"+n).classList.add("active");
+}
+
+// Botón NO que se escapa
+const no = document.getElementById("no");
+const frases = ["No seas mala 😭","Cambia de energía ⚡","Ese no no existe 🚫","Uy, casi... 😂","Dale al Sí, anda 💖"];
+let i = 0;
+function huir(e){
+  e.preventDefault();
+  const x = (Math.random()-.5)*Math.min(window.innerWidth-120,300);
+  const y = (Math.random()-.5)*200;
+  no.style.transform = `translate(${x}px,${y}px)`;
+  document.getElementById("msg").textContent = frases[i++ % frases.length];
+}
+no.addEventListener("mouseover", huir);
+no.addEventListener("touchstart", huir);
+no.addEventListener("click", huir);
+
+function elegirFecha(){
+  const v = document.getElementById("fecha").value;
+  if(!v){ alert("Escoge una fecha primero 😅"); return; }
+  fechaElegida = new Date(v+"T00:00:00").toLocaleDateString("es-CO",
+    {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  go(4);
+}
+
+async function enviar(){
+  const b = document.getElementById("enviar");
+  b.disabled = true; b.textContent = "Enviando...";
+  try{
+    await fetch(FORM,{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({nombre:"Michelle",respuesta:"SÍ",fecha:fechaElegida})});
+  }catch(e){}
+  document.getElementById("fechaFinal").textContent = fechaElegida;
+  go(5);
+}
+
+// Corazones flotando
+setInterval(()=>{
+  const h = document.createElement("div");
+  h.className="heart";
+  h.textContent = ["💖","💕","💘","❤️","💗"][Math.floor(Math.random()*5)];
+  h.style.left = Math.random()*100+"vw";
+  h.style.fontSize = (18+Math.random()*30)+"px";
+  h.style.animationDuration = (4+Math.random()*5)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),9000);
+},300);
+</script>
+</body>
+</html>
